@@ -97,27 +97,30 @@ bool e2p_read_buffer(e2p_24cxxx_config_t *dev, uint16_t mem_addr, uint8_t *data,
 void e2p_test(void)
 {
     bool ret;
-    uint16_t i;
+    uint16_t i, mem_addr;
     e2p_24cxxx_config_t e2p_config;
     uint16_t target_addr = 0x0100;
     uint8_t write_val = 0xAB;
     uint8_t read_val = 0;
-    uint8_t e2p_buf[EEPROM_PAGE_SIZE] = {0};
+    uint8_t e2p_buf[E2P_PAGE_SIZE] = {0};
 
     e2p_config.p_i2c = i2c0;
-    e2p_config.addr = EEPROM_I2C_ADDR_0x50;
+    e2p_config.addr = E2P_I2C_ADDR_0x50;
     e2p_init(&e2p_config);
     printf("[EEPROM Test Start]\n");
 
     // シーケンシャルリードテスト
     printf("E2P Sequential Read Test:\n");
-    for()
-    ret = e2p_read_buffer(&e2p_config, 0x0000, e2p_buf, EEPROM_PAGE_SIZE);
-    if(ret != false) {
-        printf("Read EEPROM Data Page %d:\n", 0);
-        show_mem_dump((uint32_t)e2p_buf, EEPROM_PAGE_SIZE);
-    } else {
-        printf("Read Failed.\n");
+    for(i = 0; i < E2P_PAGE_CNT; i++)
+    {
+        mem_addr = i * E2P_PAGE_SIZE;
+        ret = e2p_read_buffer(&e2p_config, mem_addr, e2p_buf, E2P_PAGE_SIZE);
+        if(ret != false) {
+            printf("Read EEPROM Data Page %d:\n", i);
+            show_mem_dump((uint32_t)e2p_buf, E2P_PAGE_SIZE);
+        } else {
+            printf("Read Failed.\n");
+        }
     }
 
     // ランダムリードテスト
